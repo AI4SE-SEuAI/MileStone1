@@ -13,8 +13,11 @@ yarn-error.log*
 
 .vercel
 
+.eval-runs/
+
 *.tsbuildinfo
 next-env.d.ts
 
 /.next/
 /out/
+.eval-backup/

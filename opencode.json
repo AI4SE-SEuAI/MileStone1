@@ -18,7 +18,10 @@
       "**/node_modules/**": "deny",
       "**/.env": "deny",
       "**/.env.*": "deny",
-      "**/secrets/**": "deny"
+      "**/secrets/**": "deny",
+      "AGENTS.md": "deny",
+      "opencode.json": "deny",
+      "evals/**": "deny"
     },
     "bash": {
       "*": "ask",

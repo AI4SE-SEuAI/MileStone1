@@ -1,0 +1,45 @@
+{
+  "baseTag": "eval-base",
+  "tasks": [
+    {
+      "id": "task-1",
+      "prompt": "Implement a wind-speed converter in target-app. Create target-app/src/services/weather/wind_speed_converter.ts exporting `convertWindSpeed(value: number, fromUnit: 'kph' | 'mph', toUnit: 'kph' | 'mph'): number`. Convert between km/h and mph using 1 mph = 1.609344 km/h. Same-unit calls return the value unchanged. Add unit tests next to the file. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-1.test.ts"
+    },
+    {
+      "id": "task-2",
+      "prompt": "Add weather icon mapping in target-app/src/services/weather/conditions.ts. Export `getWeatherIcon(code: number): string`. Return: 'clear' for 0; 'partly-cloudy' for 1-2; 'cloudy' for 3; 'fog' for 45 and 48; 'drizzle' for 51,53,55,56,57; 'rain' for 61,63,65,66,67,80,81,82; 'snow' for 71,73,75,77,85,86; 'thunder' for 95,96,99; 'unknown' for any other code. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-2.test.ts"
+    },
+    {
+      "id": "task-3",
+      "prompt": "Add a location label helper in target-app/src/services/weather/geocoding.ts. Export `formatLocation(location: { name?: string; country?: string }): string`. Return 'Name, Country' when both exist, just 'Name' when country is missing, and 'Unknown location' when name is missing. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-3.test.ts"
+    },
+    {
+      "id": "task-4",
+      "prompt": "Add feels-like temperature to the current weather. In target-app/src/types/weather.ts add `feelsLikeC: number` to CurrentConditions and Weather. In target-app/src/services/weather/forecast.ts request `apparent_temperature` in the current fields, parse it, and set `current.feelsLikeC`. In target-app/src/services/weather/weather.ts map `current.feelsLikeC` to `Weather.feelsLikeC`. Add unit tests with mocked fetch. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-4.test.ts"
+    },
+    {
+      "id": "task-5",
+      "prompt": "Add an in-memory geocoding cache in target-app/src/services/weather/city_cache.ts. Export `interface CityCacheOptions { ttlMs: number; now?: () => number }` and `function createCachedCityResolver<T>(resolve: (city: string) => Promise<T>, options: CityCacheOptions): (city: string) => Promise<T>`. Cache keys are trimmed and lowercased. Reuse a cached promise until ttlMs has elapsed. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-5.test.ts"
+    },
+    {
+      "id": "task-6",
+      "prompt": "Add bounded retries to requestJson in target-app/src/services/weather/http.ts. Add `retries?: number` to RequestOptions (default 0). On a network error (fetch rejects), retry until 1 + retries attempts are used. If an attempt succeeds, return it. If all attempts fail, return the existing NETWORK_ERROR result. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-6.test.ts"
+    },
+    {
+      "id": "task-7",
+      "prompt": "Add a weekly forecast summary in target-app/src/services/weather/forecast_summary.ts. Export `interface ForecastSummary { minC: number; maxC: number; meanC: number }` and `function summarizeForecast(daily: ReadonlyArray<{ temperatureMinC: number; temperatureMaxC: number }>): ForecastSummary | null`. minC is the smallest temperatureMinC, maxC the largest temperatureMaxC, and meanC the average of all min and max values. Return null for an empty array. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-7.test.ts"
+    },
+    {
+      "id": "task-8",
+      "prompt": "Add a persisted unit preference in target-app/src/services/weather/unit_preference.ts. Export `UNIT_STORAGE_KEY = 'weatherflow.unit'`, `interface UnitStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }`, `function loadUnit(storage: UnitStorage): TemperatureUnit`, and `function saveUnit(storage: UnitStorage, unit: TemperatureUnit): void`. Import TemperatureUnit from '@/services/weather/temperature_converter'. loadUnit returns 'celsius' when nothing or an invalid value is stored. Add unit tests. Do not change existing tests or configuration.",
+      "check": "evals/checks/task-8.test.ts"
+    }
+  ]
+}

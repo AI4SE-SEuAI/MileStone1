@@ -24,6 +24,19 @@
 - **Full Verification Gate:** Call `verification_gate`. It runs types → tests →
   build → free API, stops at the first failure, and logs every attempt.
 
+## Project Map
+
+- Current-conditions and daily parsing: `target-app/src/services/weather/forecast.ts`
+- Weather object mapping: `target-app/src/services/weather/weather.ts`
+- City lookup and location labels: `target-app/src/services/weather/geocoding.ts`
+- HTTP, timeout, and retries: `target-app/src/services/weather/http.ts`
+- Temperature and units: `target-app/src/services/weather/temperature_converter.ts`
+- UI: `target-app/src/components/WeatherSearch.tsx`, `CityTemperatures.tsx`
+- Shared types: `target-app/src/types/weather.ts`
+
+For service-only changes, run `check_tests` first and `verification_gate` once at
+the end. Do not rebuild after every edit.
+
 ## Conventions & Rules
 
 - **API Usage:** Use exclusively the free Open-Meteo geocoding and forecast endpoints. Never add API keys, secrets, or `.env` files.

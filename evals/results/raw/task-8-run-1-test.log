@@ -1,0 +1,10 @@
+
+ RUN  v5.0.5 /Users/mac/Desktop/my-ai-project/target-app
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:11:15
+   Duration  237ms (import 41%, transform 25%, worker 17%, tests 16%, environment 1%)
+
+
