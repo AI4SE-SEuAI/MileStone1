@@ -1,0 +1,67 @@
+[
+  {
+    "id": "T1",
+    "name": "wind-speed-converter",
+    "category": "utility",
+    "prompt": "Read AGENTS.md and spec.md. Create target-app/src/services/weather/wind_converter.ts exporting type WindUnit = \"kmh\" | \"mph\", convertWindSpeed(value: number, fromUnit: WindUnit): number (1 km/h = 0.621371 mph; kmh->mph multiplies by 0.621371, mph->kmh divides by 0.621371), and formatWindSpeed(kmh: number, unit: WindUnit): string formatted with 1 decimal place and suffix \" km/h\" or \" mph\". Add unit tests in target-app/src/services/weather/wind_converter.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "wind_converter.ts exports WindUnit, convertWindSpeed, and formatWindSpeed with accurate km/h <-> mph conversion and formatting, covered by unit tests, and verification_gate passes.",
+    "checkFile": "eval/checks/T1.eval.test.ts"
+  },
+  {
+    "id": "T2",
+    "name": "weather-severity",
+    "category": "domain-mapping",
+    "prompt": "Read AGENTS.md and spec.md. In target-app/src/services/weather/conditions.ts, export type WeatherSeverity = \"clear\" | \"cloudy\" | \"precip\" | \"severe\" | \"unknown\" and function classifyWeatherCode(code: number): WeatherSeverity mapping: 0,1 -> \"clear\"; 2,3,45,48 -> \"cloudy\"; 51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,85 -> \"precip\"; 82,86,95,96,99 -> \"severe\"; any other code -> \"unknown\". Re-export classifyWeatherCode from target-app/src/services/weather/index.ts. Add unit tests for classifyWeatherCode. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "conditions.ts exports WeatherSeverity and classifyWeatherCode, index.ts re-exports it, all WMO mappings match the spec, unit tests exist, and verification_gate passes.",
+    "checkFile": "eval/checks/T2.eval.test.ts"
+  },
+  {
+    "id": "T3",
+    "name": "city-query-validation",
+    "category": "input-validation",
+    "prompt": "Read AGENTS.md and spec.md. Update resolveCity in target-app/src/services/weather/geocoding.ts so that: (1) leading/trailing whitespace is trimmed and consecutive internal whitespace is collapsed to a single space before calling Open-Meteo; (2) queries longer than 100 characters after normalization fail with code \"INVALID_INPUT\" without calling fetch; (3) queries consisting solely of digits (e.g. \"12345\") fail with code \"INVALID_INPUT\" without calling fetch. Add unit tests in target-app/src/services/weather/geocoding.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "resolveCity normalizes whitespace and rejects >100-char or digits-only queries with INVALID_INPUT without making HTTP requests, covered by unit tests, and verification_gate passes.",
+    "checkFile": "eval/checks/T3.eval.test.ts"
+  },
+  {
+    "id": "T4",
+    "name": "forecast-summary",
+    "category": "aggregation",
+    "prompt": "Read AGENTS.md and spec.md. In target-app/src/services/weather/forecast.ts, export interface ForecastSummary { minTempC: number; maxTempC: number; warmestDate: string; coldestDate: string; rainyDays: number } and function summarizeForecast(days: DailyForecast[]): ForecastSummary | null. Return null if days is empty. Otherwise compute minTempC (lowest temperatureMinC), maxTempC (highest temperatureMaxC), warmestDate (date of highest temperatureMaxC), coldestDate (date of lowest temperatureMinC), and rainyDays (count of days with weatherCode >= 51). Re-export summarizeForecast from target-app/src/services/weather/index.ts and add unit tests in target-app/src/services/weather/forecast.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "forecast.ts exports ForecastSummary and summarizeForecast, index.ts re-exports it, empty/normal cases work accurately, unit tests exist, and verification_gate passes.",
+    "checkFile": "eval/checks/T4.eval.test.ts"
+  },
+  {
+    "id": "T5",
+    "name": "seeded-bug-temp-converter",
+    "category": "bug-fix",
+    "setup": "seedTempBug",
+    "prompt": "Read AGENTS.md and spec.md. Users report two bugs in target-app/src/services/weather/temperature_converter.ts: (1) a city with 0°C displays as \"—\" instead of \"0.0°C\" in formatCityTemperature, and (2) converting Fahrenheit to Celsius in convertTemperature returns wrong values. Diagnose and fix both bugs, add regression unit tests in target-app/src/services/weather/temperature_converter.test.ts, and run verification_gate until it returns PASS.",
+    "expectedOutcome": "Both seeded bugs in temperature_converter.ts are fixed, regression tests cover 0°C and F->C conversion, and verification_gate passes.",
+    "checkFile": "eval/checks/T5.eval.test.ts"
+  },
+  {
+    "id": "T6",
+    "name": "forecast-bounds-validation",
+    "category": "error-handling",
+    "prompt": "Read AGENTS.md and spec.md. Harden fetchForecast in target-app/src/services/weather/forecast.ts to reject physically impossible Open-Meteo payloads with fail(\"INVALID_RESPONSE\", ...): (1) current.relative_humidity_2m < 0 or > 100, (2) current.wind_speed_10m < 0, or (3) any daily entry where temperature_2m_min > temperature_2m_max. Add unit tests in target-app/src/services/weather/forecast.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "fetchForecast returns INVALID_RESPONSE for out-of-range humidity, negative wind speed, or inverted daily min/max temperatures, covered by unit tests, and verification_gate passes.",
+    "checkFile": "eval/checks/T6.eval.test.ts"
+  },
+  {
+    "id": "T7",
+    "name": "ui-daily-range",
+    "category": "ui-wiring",
+    "prompt": "Read AGENTS.md and spec.md. In target-app/src/services/weather/temperature_converter.ts, export formatDailyRange(minC: number, maxC: number, unit: TemperatureUnit): string returning \"<min> – <max>\" using formatTemperature (for example, formatDailyRange(10, 20, \"celsius\") returns \"10.0°C – 20.0°C\" and formatDailyRange(10, 20, \"fahrenheit\") returns \"50.0°F – 68.0°F\"). Use formatDailyRange in target-app/src/components/WeatherSearch.tsx to render each day's temperature range in the 7-day forecast list. Add unit tests in target-app/src/services/weather/temperature_converter.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "formatDailyRange is exported and tested, WeatherSearch.tsx uses it for the 7-day forecast list, and verification_gate (including Next.js build) passes.",
+    "checkFile": "eval/checks/T7.eval.test.ts"
+  },
+  {
+    "id": "T8",
+    "name": "multi-city-compare",
+    "category": "api-compliance",
+    "prompt": "Read AGENTS.md and spec.md. Create target-app/src/services/weather/compare_cities.ts exporting interface CityComparisonResult { results: Weather[]; errors: Array<{ city: string; error: WeatherError }>; warmestCity: string | null } and async function compareCities(cities: string[], options?: WeatherServiceOptions): Promise<CityComparisonResult>. It must call getWeather for each city (exclusively using the free Open-Meteo flow, no API keys or .env), never throw on individual city failures, collect successful Weather objects in results and failed lookups in errors, and set warmestCity to the city name with the highest temperatureC (or null if results is empty). Add unit tests in target-app/src/services/weather/compare_cities.test.ts. Run verification_gate and fix until it returns PASS.",
+    "expectedOutcome": "compare_cities.ts exports compareCities, handles partial failures without throwing, finds warmestCity, complies with free Open-Meteo rules, has unit tests, and verification_gate passes.",
+    "checkFile": "eval/checks/T8.eval.test.ts"
+  }
+]

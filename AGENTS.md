@@ -5,10 +5,14 @@
 `target-app` is a lightweight weather forecasting web app built with [Next.js App module].
 
 - **Core Functionality:** Allows users to search a city, fetch coordinates via Open-Meteo Geocoding API.
-- **Key Architecture:**
-  - `src/services/weather/`: External API integration and payload normalization.
-  - `src/components/`: UI layer for search inputs and forecast cards.
-  - `src/types/`: TypeScript definitions for geocoding and forecast schemas.
+- **Key Architecture & File Map (`target-app/src/`):**
+  - `src/types/weather.ts`: Shared TypeScript types (`GeoLocation`, `CurrentConditions`, `DailyForecast`, `WeatherForecast`, `Weather`, `WeatherError`, `WeatherResult`).
+  - `src/services/weather/`: External API integration, normalization, and colocated Vitest tests (`*.test.ts`):
+    - `http.ts` (`requestJson`, `FetchLike`, `RequestOptions`), `errors.ts` (`ok`, `fail`, guards)
+    - `conditions.ts` (`describeWeatherCode`), `temperature_converter.ts` (`convertTemperature`, `formatTemperature`, `formatCityTemperature`)
+    - `geocoding.ts` (`resolveCity`), `forecast.ts` (`fetchForecast`), `weather.ts` (`getWeather`), `fixed_cities.ts` (`FIXED_CITIES`, `getCityTemperatures`), `index.ts` (public barrel exports)
+  - `src/components/`: `WeatherSearch.tsx`, `CityTemperatures.tsx`, `UnitToggle.tsx`.
+  - `src/app/`: `page.tsx`, `layout.tsx`, `globals.css`.
 
 ## Execution Context & Scope
 
@@ -30,6 +34,7 @@
 - **Error Handling:** Handle all external API failure modes gracefully (e.g., city not found, network timeouts, invalid JSON payload). Do not let uncaught errors crash the application flow.
 - **Code Quality:** Keep logic modular and avoid unnecessary dependencies.
 - **Stop Criterion:** `verification_gate` stops after **5 attempts without a PASS** and returns `STOPPED`. A `PASS` resets the budget. After `STOPPED`, report the blocker instead of retrying; a human must call `verification_gate` with `{"reset": true}`.
+- **Tool Use & File Discovery:** Always use built-in `read`, `glob`, and `grep` tools to inspect files, directories, and logs (`results/verification-log.jsonl`). Never use `bash` pipelines (`|`, `;`) for directory listing or reading files—unlisted cmdlets hit `"ask"` and auto-reject in headless runs. Call `verification_gate` directly instead of running shell verification scripts.
 - **Sandbox:** Respect the permission matrix in `docs/sandbox.md`. Do not attempt to read `.env`/secrets, write outside `target-app/src`/`results`/`docs`, push to git, or fetch URLs.
 
 ## Definition of Done (DoD)
