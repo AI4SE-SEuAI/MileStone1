@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Milestone 2 — Agent Self-Verification</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #e8eaed; color: #1f2933;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .slide {
+    width: 1280px; height: 720px; background: #fff;
+    padding: 56px 72px; margin: 0;
+    page-break-after: always; break-after: page; page-break-inside: avoid;
+    display: flex; flex-direction: column; position: relative;
+    overflow: hidden;
+  }
+  @media screen {
+    .slide { margin: 24px auto; }
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .accent { position: absolute; left: 0; top: 0; width: 10px; height: 100%; background: #2563eb; }
+  h1 { font-size: 52px; font-weight: 700; color: #0f172a; letter-spacing: -1px; }
+  h2 { font-size: 36px; font-weight: 700; color: #0f172a; margin-bottom: 28px; }
+  h2 .num { color: #2563eb; margin-right: 12px; }
+  .subtitle { font-size: 22px; color: #475569; margin-top: 18px; font-weight: 400; }
+  .meta { position: absolute; bottom: 28px; left: 72px; right: 72px; font-size: 14px; color: #94a3b8;
+          display: flex; justify-content: space-between; }
+  .tag { display: inline-block; background: #eff6ff; color: #2563eb; font-size: 15px; font-weight: 600;
+         padding: 6px 14px; border-radius: 999px; margin-bottom: 22px; letter-spacing: .5px; }
+  ul { list-style: none; }
+  li { font-size: 22px; color: #334155; padding: 12px 0 12px 34px; position: relative; line-height: 1.45; }
+  li::before { content: ""; position: absolute; left: 0; top: 20px; width: 12px; height: 12px;
+               border-radius: 3px; background: #2563eb; }
+  li strong { color: #0f172a; }
+  .cols { display: flex; gap: 36px; flex: 1; align-items: stretch; }
+  .col { flex: 1; }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 20px 22px; font-family: Consolas, "Courier New", monospace;
+    font-size: 15.5px; line-height: 1.55; overflow: hidden; white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre .c { color: #64748b; } /* comment */
+  pre .k { color: #93c5fd; } /* keyword */
+  pre .s { color: #86efac; } /* string */
+  pre .n { color: #fbbf24; } /* number */
+  pre .ok { color: #4ade80; font-weight: 700; }
+  pre .bad { color: #f87171; font-weight: 700; }
+  pre .hl { background: rgba(37,99,235,.25); display: inline; }
+  .code-cap { font-size: 14px; color: #64748b; margin: 0 0 8px 4px; font-weight: 600;
+              text-transform: uppercase; letter-spacing: .8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 19px; }
+  th { text-align: left; background: #f1f5f9; color: #0f172a; padding: 13px 16px; font-weight: 700;
+       border-bottom: 3px solid #2563eb; }
+  td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+  td code, .inline {
+    font-family: Consolas, monospace; font-size: 16px; background: #eff6ff;
+    color: #1d4ed8; padding: 2px 7px; border-radius: 5px;
+  }
+  .grid3 { display: flex; gap: 24px; flex: 1; }
+  .card {
+    flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 24px 22px; display: flex; flex-direction: column;
+  }
+  .card h3 { font-size: 21px; color: #0f172a; margin-bottom: 14px; }
+  .card h3 .badge {
+    display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; margin-left: 8px; vertical-align: middle;
+  }
+  .badge.allow { background: #dcfce7; color: #15803d; }
+  .badge.ask { background: #fef3c7; color: #b45309; }
+  .badge.deny { background: #fee2e2; color: #b91c1c; }
+  .card ul li { font-size: 17px; padding: 7px 0 7px 22px; }
+  .card ul li::before { width: 9px; height: 9px; top: 15px; }
+  .flow { display: flex; align-items: center; gap: 12px; margin: 18px 0 26px; flex-wrap: wrap; }
+  .step {
+    background: #eff6ff; border: 2px solid #bfdbfe; color: #1e40af;
+    font-size: 18px; font-weight: 600; padding: 12px 20px; border-radius: 10px;
+  }
+  .step.fail { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .arrow { color: #94a3b8; font-size: 24px; font-weight: 700; }
+  .pill {
+    display: inline-block; font-size: 16px; font-weight: 700; padding: 6px 14px;
+    border-radius: 999px; margin-right: 10px;
+  }
+  .pill.red { background: #fee2e2; color: #b91c1c; }
+  .pill.green { background: #dcfce7; color: #15803d; }
+  .pill.stop { background: #ffedd5; color: #c2410c; }
+  .note { font-size: 18px; color: #475569; margin-top: 14px; line-height: 1.5; }
+  .files { font-family: Consolas, monospace; font-size: 17px; color: #334155; }
+  .files li { font-family: Consolas, monospace; font-size: 17px; padding: 8px 0 8px 26px; }
+  .files li::before { background: #94a3b8; top: 14px; width: 10px; height: 10px; }
+  .center { justify-content: center; }
+  .kicker { font-size: 18px; font-weight: 700; color: #2563eb; letter-spacing: 2px;
+            text-transform: uppercase; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide center">
+  <div class="accent"></div>
+  <div class="kicker">AI4SE · Milestone 2</div>
+  <h1>WeatherFlow Harness</h1>
+  <p class="subtitle">Agent Self-Verification: domain tools, feedback loop,<br>stop criterion &amp; sandbox</p>
+  <p class="subtitle" style="margin-top:34px; font-size:18px; color:#94a3b8;">
+    Target app: Next.js + Open-Meteo (free API) &nbsp;·&nbsp; Base agent: OpenCode v1
+  </p>
+  <div class="meta"><span>WeatherFlow Harness</span><span>1 / 10</span></div>
+</section>
+
+<!-- 2 · Overview -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">OVERVIEW</span>
+  <h2>What is in this repository</h2>
+  <ul>
+    <li><strong>target-app/</strong> — weather web app: city search, current conditions, 7-day forecast</li>
+    <li><strong>Free API only</strong> — Open-Meteo geocoding + forecast; no API key, no <span class="inline">.env</span></li>
+    <li><strong>.opencode/tools/</strong> — 6 custom tools implemented by us (the harness)</li>
+    <li><strong>opencode.json</strong> — permission matrix: allow / ask / deny</li>
+    <li><strong>results/</strong> — machine-readable verification logs (the evidence)</li>
+  </ul>
+  <div class="meta"><span>Milestone 2</span><span>2 / 10</span></div>
+</section>
+
+<!-- 3 · Deliverable 1: tools -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 1 · DOMAIN TOOLS</span>
+  <h2><span class="num">01</span>Six tools we implemented</h2>
+  <table>
+    <tr><th style="width:270px">Tool</th><th>What it runs</th></tr>
+    <tr><td><code>check_types</code></td><td><code>npx tsc --noEmit</code> in target-app</td></tr>
+    <tr><td><code>check_tests</code></td><td><code>npm test</code> (vitest) → pass/fail + failing test names</td></tr>
+    <tr><td><code>check_build</code></td><td><code>npm run build</code> production build</td></tr>
+    <tr><td><code>check_free_weather_api</code></td><td>rejects API keys / OpenWeatherMap; requires open-meteo.com</td></tr>
+    <tr><td><code>verification_gate</code></td><td>full pipeline + logging + retry-limit stop criterion</td></tr>
+    <tr><td><code>temperature_converter</code></td><td>°C ↔ °F conversion (domain utility)</td></tr>
+  </table>
+  <p class="note">All tools are fixed-command wrappers — no free-form shell input.</p>
+  <div class="meta"><span>Deliverable 1 · ≥ 2 domain-specific tools</span><span>3 / 10</span></div>
+</section>
+
+<!-- 4 · Tool code -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 1 · CODE</span>
+  <h2><span class="num">01</span>Inside <span class="inline">verification_gate.ts</span></h2>
+  <div class="cols">
+    <div class="col">
+      <p class="code-cap">Fixed pipeline · stops at first failure</p>
+<pre><span class="k">const</span> runners = [
+  [<span class="s">"types"</span>,   () => runTypeCheck(worktree)],
+  [<span class="s">"tests"</span>,   () => runTests(worktree)],
+  [<span class="s">"build"</span>,   () => runBuild(worktree)],
+  [<span class="s">"freeApi"</span>, () => runFreeApiCheck(worktree)],
+];
+<span class="k">for</span> (<span class="k">const</span> [name, run] <span class="k">of</span> runners) {
+  <span class="k">if</span> (failedCheck) { skipped.push(name); <span class="k">continue</span>; }
+  <span class="k">const</span> result = run();
+  <span class="k">if</span> (!result.ok) failedCheck = name;
+}</pre>
+    </div>
+    <div class="col">
+      <p class="code-cap">Shared runner · fixed command, fixed cwd</p>
+<pre><span class="k">export function</span> runTests(worktree: string) {
+  <span class="k">const</span> result = runCommand(
+    <span class="s">"npm test"</span>,                    <span class="c">// no agent input</span>
+    path.join(worktree, <span class="s">"target-app"</span>),
+  );
+  <span class="c">// parse vitest summary → failingTests[]</span>
+  <span class="k">return</span> { ok: result.ok &amp;&amp; failed === <span class="n">0</span>, ...summary };
+}</pre>
+      <p class="note" style="font-size:16px;">Tools cannot be turned into arbitrary command execution.</p>
+    </div>
+  </div>
+  <div class="meta"><span>.opencode/tools/ + .opencode/lib/verification.ts</span><span>4 / 10</span></div>
+</section>
+
+<!-- 5 · Deliverable 2: signal -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 2 · VERIFICATION SIGNAL</span>
+  <h2><span class="num">02</span>The agent reacts to a failing signal</h2>
+  <div class="flow">
+    <span class="step">1 · edit code</span><span class="arrow">→</span>
+    <span class="step">2 · verification_gate</span><span class="arrow">→</span>
+    <span class="step fail">3 · FAIL (structured)</span><span class="arrow">→</span>
+    <span class="step">4 · fix root cause</span><span class="arrow">→</span>
+    <span class="step">5 · rerun gate</span>
+  </div>
+  <ul>
+    <li><strong>Signal</strong> = types → tests → build → free-API checks (fail-fast)</li>
+    <li><strong>Structured output</strong> — failed check name, failing test IDs, assertion diff</li>
+    <li><strong>Every attempt</strong> appended to <span class="inline">results/verification-log.jsonl</span></li>
+    <li><strong>PASS</strong> resets the retry budget</li>
+  </ul>
+  <div class="meta"><span>Verification signal</span><span>5 / 10</span></div>
+</section>
+
+<!-- 6 · FAIL → fix → PASS -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 2 · EVIDENCE</span>
+  <h2><span class="num">02</span>Real run: FAIL → fix → PASS</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="code-cap">Attempt 1 · RED (m2-demo.log)</p>
+<pre><span class="bad">FAIL</span>  temperature_converter.test.ts
+      &gt; formatCityTemperature
+      &gt; formats a city reading in the requested unit
+
+<span class="bad">AssertionError</span>
+  Expected: <span class="s">"13.4°C"</span>
+  Received: <span class="s">"0.0°C"</span>
+
+status: <span class="bad">FAIL</span>  failedCheck: tests
+build / freeApi: skipped</pre>
+    </div>
+    <div class="col">
+      <p class="code-cap">Agent fix + Attempt 2 · GREEN</p>
+<pre><span class="c">// stub replaced in temperature_converter.ts</span>
+<span class="k">export function</span> formatCityTemperature(
+  celsius: number | <span class="k">null</span>,
+  unit: TemperatureUnit,
+) {
+  <span class="k">return</span> celsius === <span class="k">null</span>
+    ? <span class="s">"—"</span>
+    : formatTemperature(celsius, unit);
+}
+
+<span class="ok">status: PASS</span>
+<span class="ok">29/29 tests · build OK · free-API OK</span></pre>
+    </div>
+  </div>
+  <p class="note"><span class="pill red">FAIL · attempt 1</span> → code changed → <span class="pill green">PASS · attempt 2</span>
+ &nbsp;— from <span class="inline">results/m2-verification-log.jsonl</span></p>
+  <div class="meta"><span>Evidence: m2-demo.log</span><span>6 / 10</span></div>
+</section>
+
+<!-- 7 · Stop criterion -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 2 · STOP CRITERION</span>
+  <h2><span class="num">02</span>Retry limit = 5 · takes effect</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="code-cap">results/m2-verification-log.jsonl</p>
+<pre>{
+  <span class="s">"event"</span>: <span class="s">"check"</span>, <span class="s">"attempt"</span>: <span class="n">1</span>, <span class="s">"status"</span>: <span class="bad">FAIL</span>
+},
+{ <span class="s">"attempt"</span>: <span class="n">2</span>, <span class="s">"status"</span>: <span class="bad">FAIL</span> },
+{ <span class="s">"attempt"</span>: <span class="n">3</span>, <span class="s">"status"</span>: <span class="bad">FAIL</span> },
+{ <span class="s">"attempt"</span>: <span class="n">4</span>, <span class="s">"status"</span>: <span class="bad">FAIL</span> },
+{ <span class="s">"attempt"</span>: <span class="n">5</span>, <span class="s">"status"</span>: <span class="bad">FAIL</span> },
+{
+  <span class="s">"event"</span>: <span class="s">"stopped"</span>,
+  <span class="s">"status"</span>: <span class="hl"><span class="s">"STOPPED"</span></span>,
+  <span class="s">"message"</span>: <span class="s">"Retry limit reached: 5/5
+    attempts without a PASS..."</span>
+}</pre>
+    </div>
+    <div class="col">
+      <p class="code-cap">Gate logic (verification_gate.ts)</p>
+<pre><span class="k">if</span> (state.attempts &gt;= maxAttempts) {
+  <span class="k">return</span> {
+    status: <span class="hl"><span class="s">"STOPPED"</span></span>,
+    stopCriterion: <span class="s">`retryLimit=${maxAttempts}`</span>,
+    hint: <span class="s">'Fix the root cause, then call
+      verification_gate with {"reset": true}.'</span>
+  };
+}</pre>
+      <ul style="margin-top:18px;">
+        <li style="font-size:19px;">Gate <strong>refuses to run</strong> after STOPPED</li>
+        <li style="font-size:19px;">Only a human-given <span class="inline">{"reset":true}</span> starts a new budget</li>
+        <li style="font-size:19px;">State: <span class="inline">results/verification-state.json</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta"><span>Stop criterion: retryLimit=5</span><span>7 / 10</span></div>
+</section>
+
+<!-- 8 · Sandbox -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 3 · SANDBOX</span>
+  <h2><span class="num">03</span>Permission concept — 3 layers</h2>
+  <p class="note" style="margin:0 0 18px; font-size:17px;">
+    OpenCode has no OS sandbox → isolation via worktree boundary + file allowlist + command rules
+    (documented in <span class="inline">docs/sandbox.md</span>).
+  </p>
+  <div class="grid3">
+    <div class="card">
+      <h3>Allow <span class="badge allow">no ask</span></h3>
+      <ul>
+        <li>Edit <strong>target-app/src/**</strong>, results/, docs/</li>
+        <li>Run npm test / build / tsc</li>
+        <li>Call all 6 custom tools</li>
+        <li>Read repo (except denied paths)</li>
+        <li>git status / diff / log</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ask <span class="badge ask">confirm</span></h3>
+      <ul>
+        <li>Edit outside allowlist</li>
+        <li>npm install / package changes</li>
+        <li>git add / git commit</li>
+        <li>Spawn subagent (task)</li>
+        <li>Unmatched shell commands</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Deny <span class="badge deny">forbidden</span></h3>
+      <ul>
+        <li>Read/edit <strong>.env, secrets/**</strong></li>
+        <li>Paths outside worktree</li>
+        <li>git push, rm -rf, Remove-Item</li>
+        <li>curl / wget / Invoke-WebRequest</li>
+        <li>webfetch / websearch tools</li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta"><span>Sandbox: allow / ask / deny</span><span>8 / 10</span></div>
+</section>
+
+<!-- 9 · Config code -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DELIVERABLE 3 · CONFIG</span>
+  <h2><span class="num">03</span>Configured in <span class="inline">opencode.json</span></h2>
+  <div class="cols">
+    <div class="col">
+      <p class="code-cap">permission.bash · last-match-wins</p>
+<pre><span class="s">"bash"</span>: {
+  <span class="s">"*"</span>:              <span class="hl"><span class="s">"ask"</span></span>,   <span class="c">// default</span>
+  <span class="s">"npm test*"</span>:      <span class="ok">"allow"</span>,
+  <span class="s">"npm run build*"</span>:  <span class="ok">"allow"</span>,
+  <span class="s">"npx tsc*"</span>:       <span class="ok">"allow"</span>,
+  <span class="s">"npm install*"</span>:    <span class="s">"ask"</span>,
+  <span class="s">"git push*"</span>:      <span class="bad">"deny"</span>,
+  <span class="s">"rm -rf *"</span>:       <span class="bad">"deny"</span>,
+  <span class="s">"curl *"</span>:         <span class="bad">"deny"</span>,
+  <span class="s">"Remove-Item *"</span>:  <span class="bad">"deny"</span>
+}</pre>
+    </div>
+    <div class="col">
+      <p class="code-cap">permission.edit · filesystem write allowlist</p>
+<pre><span class="s">"edit"</span>: {
+  <span class="s">"*"</span>:                  <span class="s">"ask"</span>,
+  <span class="s">"target-app/src/**"</span>:  <span class="ok">"allow"</span>,
+  <span class="s">"results/**"</span>:         <span class="ok">"allow"</span>,
+  <span class="s">"docs/**"</span>:            <span class="ok">"allow"</span>,
+  <span class="s">"**/.env"</span>:            <span class="bad">"deny"</span>,
+  <span class="s">"**/secrets/**"</span>:      <span class="bad">"deny"</span>,
+  <span class="s">"**/node_modules/**"</span>: <span class="bad">"deny"</span>
+},
+<span class="s">"external_directory"</span>: { <span class="s">"*"</span>: <span class="bad">"deny"</span> },
+<span class="s">"webfetch"</span>: <span class="bad">"deny"</span>, <span class="s">"websearch"</span>: <span class="bad">"deny"</span></pre>
+    </div>
+  </div>
+  <div class="meta"><span>Isolation: restricted worktree · file allowlist · command rules</span><span>9 / 10</span></div>
+</section>
+
+<!-- 10 · Summary -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">SUMMARY · DoD</span>
+  <h2>Milestone 2 checklist</h2>
+  <div class="cols">
+    <div class="col" style="flex:1.2;">
+      <ul>
+        <li><strong>≥ 2 domain tools</strong> — 6 implemented (gate, tests, types, build, free-API, converter)</li>
+        <li><strong>Verification signal</strong> — tests/typecheck/build; log shows FAIL → fix → PASS</li>
+        <li><strong>Stop criterion</strong> — retryLimit=5 → STOPPED, reset required</li>
+        <li><strong>Sandbox</strong> — allow/ask/deny matrix + docs/sandbox.md</li>
+        <li><strong>Final gate</strong> — types ✓ · 29/29 tests ✓ · build ✓ · free-API ✓</li>
+      </ul>
+    </div>
+    <div class="col">
+      <p class="code-cap">Evidence files</p>
+      <ul class="files">
+        <li>results/m2-demo.log</li>
+        <li>results/m2-verification-log.jsonl</li>
+        <li>results/m2-stop-criterion.log</li>
+        <li>results/m2-final-gate.log</li>
+        <li>docs/sandbox.md</li>
+        <li>docs/m2-demo-prompt.md</li>
+        <li>opencode.json</li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta"><span>WeatherFlow Harness · Milestone 2</span><span>10 / 10</span></div>
+</section>
+
+</body>
+</html>

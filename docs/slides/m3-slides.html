@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Milestone 3 — The Evaluation Set</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #e8eaed; color: #1f2933;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .slide {
+    width: 1280px; height: 720px; background: #fff;
+    padding: 52px 68px; margin: 0;
+    page-break-after: always; break-after: page; page-break-inside: avoid;
+    display: flex; flex-direction: column; position: relative;
+    overflow: hidden;
+  }
+  @media screen {
+    .slide { margin: 24px auto; box-shadow: 0 4px 20px rgba(15, 23, 42, .08); }
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .accent { position: absolute; left: 0; top: 0; width: 10px; height: 100%; background: #2563eb; }
+  h1 { font-size: 52px; font-weight: 700; color: #0f172a; letter-spacing: -1px; }
+  h2 { font-size: 34px; font-weight: 700; color: #0f172a; margin-bottom: 22px; }
+  h2 .num { color: #2563eb; margin-right: 12px; }
+  .subtitle { font-size: 22px; color: #475569; margin-top: 16px; font-weight: 400; line-height: 1.45; }
+  .meta {
+    position: absolute; bottom: 24px; left: 68px; right: 68px;
+    font-size: 14px; color: #94a3b8; display: flex; justify-content: space-between;
+  }
+  .tag {
+    display: inline-block; background: #eff6ff; color: #2563eb; font-size: 14px; font-weight: 600;
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 16px; letter-spacing: .5px;
+    width: fit-content;
+  }
+  .kicker {
+    font-size: 18px; font-weight: 700; color: #2563eb; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .center { justify-content: center; }
+  ul { list-style: none; }
+  li { font-size: 20px; color: #334155; padding: 9px 0 9px 30px; position: relative; line-height: 1.45; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: 17px; width: 10px; height: 10px;
+    border-radius: 3px; background: #2563eb;
+  }
+  li strong { color: #0f172a; }
+  .cols { display: flex; gap: 32px; flex: 1; align-items: stretch; }
+  .col { flex: 1; }
+  .grid3 { display: flex; gap: 22px; flex: 1; }
+  .grid4 { display: flex; gap: 18px; margin-bottom: 22px; }
+  .kpi {
+    flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .kpi .label { font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .7px; }
+  .kpi .val { font-size: 32px; font-weight: 700; color: #0f172a; margin-top: 6px; }
+  .kpi .sub { font-size: 14px; color: #475569; margin-top: 4px; }
+  .kpi.good { background: #f0fdf4; border-color: #bbf7d0; }
+  .kpi.good .val { color: #15803d; }
+  .card {
+    flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 20px 22px; display: flex; flex-direction: column;
+  }
+  .card h3 { font-size: 20px; color: #0f172a; margin-bottom: 12px; }
+  .card ul li { font-size: 17px; padding: 6px 0 6px 22px; }
+  .card ul li::before { width: 8px; height: 8px; top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th {
+    text-align: left; background: #f1f5f9; color: #0f172a; padding: 10px 12px; font-weight: 700;
+    border-bottom: 3px solid #2563eb;
+  }
+  td { padding: 8.5px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+  th.num, td.num { text-align: right; }
+  tr.summary td { background: #f8fafc; font-weight: 700; color: #0f172a; border-top: 2px solid #cbd5e1; }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 15px; background: #eff6ff;
+    color: #1d4ed8; padding: 2px 6px; border-radius: 5px;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 18px 20px; font-family: Consolas, "Courier New", monospace;
+    font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  }
+  pre .c { color: #64748b; }
+  pre .k { color: #93c5fd; }
+  pre .s { color: #86efac; }
+  pre .ok { color: #4ade80; font-weight: 700; }
+  pre .bad { color: #f87171; font-weight: 700; }
+  .pill {
+    display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .pill.pass { background: #dcfce7; color: #15803d; }
+  .pill.fail { background: #fee2e2; color: #b91c1c; }
+  .flow { display: flex; align-items: center; gap: 10px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .step {
+    background: #eff6ff; border: 2px solid #bfdbfe; color: #1e40af;
+    font-size: 16px; font-weight: 600; padding: 10px 16px; border-radius: 10px;
+  }
+  .arrow { color: #94a3b8; font-size: 22px; font-weight: 700; }
+  .note { font-size: 15.5px; color: #475569; margin-top: 12px; line-height: 1.45; }
+  .files li { font-family: Consolas, monospace; font-size: 16px; padding: 6px 0 6px 24px; }
+  .files li::before { background: #94a3b8; top: 13px; width: 9px; height: 9px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide center">
+  <div class="accent"></div>
+  <div class="kicker">AI4SE · Milestone 3 · Competency K5</div>
+  <h1>WeatherFlow Evaluation Set</h1>
+  <p class="subtitle">Measuring our OpenCode harness objectively: 8 domain tasks,<br>single-command headless runner, data-driven improvement &amp; interpretation</p>
+  <p class="subtitle" style="margin-top:34px; font-size:17px; color:#94a3b8;">
+    Target app: Next.js + Open-Meteo (free API) &nbsp;·&nbsp; Base agent: OpenCode v1 &nbsp;·&nbsp; Model: <code>opencode/deepseek-v4.1-flash-free</code>
+  </p>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>1 / 10</span></div>
+</section>
+
+<!-- 2 · Overview & Deliverables -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">OVERVIEW</span>
+  <h2><span class="num">01</span>Milestone 3 Deliverables</h2>
+  <ul>
+    <li><strong>8 Domain Tasks (<code>eval/tasks.json</code>):</strong> Representative WeatherFlow tasks spanning utilities, WMO mapping, validation, aggregation, bug fixing, UI wiring, and Open-Meteo API compliance.</li>
+    <li><strong>Held-Out Automatic Checks (<code>eval/checks/T1..T8.eval.test.ts</code>):</strong> Deterministic Vitest checks injected <em>after</em> OpenCode exits, combined with <code>tsc</code>, <code>npm test</code>, <code>next build</code>, and free-API checks.</li>
+    <li><strong>Single-Command Headless Runner (<code>scripts/run-eval.mjs</code>):</strong> Runs all 8 tasks via <code>opencode run --format json</code>, resets state between tasks, and writes <code>results.md</code> + <code>results.json</code>.</li>
+    <li><strong>Data-Driven Improvement:</strong> Diagnosed real baseline failures from transcripts, updated <code>AGENTS.md</code> + <code>opencode.json</code>, and re-ran the full suite.</li>
+    <li><strong>Honest Interpretation:</strong> Clear breakdown of what the numbers say, what they do not say (including a real T7 outlier), and what to measure next.</li>
+  </ul>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>2 / 10</span></div>
+</section>
+
+<!-- 3 · The 8-Task Evaluation Set -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">EVALUATION SET</span>
+  <h2><span class="num">02</span>Eight Domain Tasks &amp; Automatic Checks</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px;">ID</th>
+        <th style="width:190px;">Task Name</th>
+        <th style="width:140px;">Category</th>
+        <th>Expected Outcome &amp; Held-Out Check</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>T1</strong></td><td><code>wind-speed-converter</code></td><td>Utility</td><td>Create <code>wind_converter.ts</code> (<code>km/h ↔ mph</code> + formatting) &amp; unit tests.</td></tr>
+      <tr><td><strong>T2</strong></td><td><code>weather-severity</code></td><td>Domain map</td><td>Add <code>classifyWeatherCode</code> to <code>conditions.ts</code>, re-export from <code>index.ts</code>.</td></tr>
+      <tr><td><strong>T3</strong></td><td><code>city-query-validation</code></td><td>Validation</td><td>Collapse whitespace; reject &gt;100-char or digits-only input before <code>fetch</code>.</td></tr>
+      <tr><td><strong>T4</strong></td><td><code>forecast-summary</code></td><td>Aggregation</td><td>Export <code>summarizeForecast</code> (min/max, warmest/coldest dates, rainyDays).</td></tr>
+      <tr><td><strong>T5</strong></td><td><code>seeded-bug-temp-converter</code></td><td>Bug fix</td><td>Fix 2 runner-seeded bugs in <code>temperature_converter.ts</code> (0°C dash + F→C).</td></tr>
+      <tr><td><strong>T6</strong></td><td><code>forecast-bounds-validation</code></td><td>Error handling</td><td>Reject humidity &lt;0/&gt;100, wind &lt;0, or daily <code>min &gt; max</code> with <code>INVALID_RESPONSE</code>.</td></tr>
+      <tr><td><strong>T7</strong></td><td><code>ui-daily-range</code></td><td>UI wiring</td><td>Export <code>formatDailyRange</code> &amp; wire into <code>WeatherSearch.tsx</code> (<code>next build</code> green).</td></tr>
+      <tr><td><strong>T8</strong></td><td><code>multi-city-compare</code></td><td>API policy</td><td>Create <code>compareCities</code> (Open-Meteo only, no throw, <code>warmestCity</code>) + free-API gate.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">All checks mock HTTP via <code>fetchImpl</code> (offline &amp; deterministic) and also require <code>tsc</code>, <code>npm test</code>, <code>npm run build</code>, and <code>check_free_weather_api</code> to pass.</p>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>3 / 10</span></div>
+</section>
+
+<!-- 4 · Single-Command Eval Runner -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">AUTOMATION</span>
+  <h2><span class="num">03</span>Single-Command Headless Eval Runner</h2>
+  <div class="flow">
+    <div class="step">1. Reset <code>target-app/src</code></div>
+    <span class="arrow">→</span>
+    <div class="step">2. Optional Setup (T5 bug)</div>
+    <span class="arrow">→</span>
+    <div class="step">3. <code>opencode run --format json</code></div>
+    <span class="arrow">→</span>
+    <div class="step">4. Held-Out + Gate Checks</div>
+    <span class="arrow">→</span>
+    <div class="step">5. Write <code>results.md</code></div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <pre><span class="c"># Run all 8 tasks headlessly in one command</span>
+<span class="k">node</span> scripts/run-eval.mjs --label baseline
+
+<span class="c"># Optional: run a subset or override model</span>
+<span class="k">node</span> scripts/run-eval.mjs --task T2,T8 --label check</pre>
+      <p class="note"><strong>Key engineering details:</strong></p>
+      <ul>
+        <li style="font-size:17px; padding:5px 0 5px 24px;">Refuses to run if <code>target-app/src</code> has uncommitted edits.</li>
+        <li style="font-size:17px; padding:5px 0 5px 24px;">Pipes prompts via <code>stdin</code> so Windows shell never mangles quotes.</li>
+        <li style="font-size:17px; padding:5px 0 5px 24px;">Parses <code>step_finish</code> &amp; <code>tool_use</code> JSON events for tokens, cost, runtime, and permission errors.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Why In-Place Reset Instead of Symlinked Worktrees?</h3>
+        <ul>
+          <li>Next.js 16 Turbopack rejects symlinked <code>node_modules</code> outside the workspace root.</li>
+          <li>Resetting <code>target-app/src</code> via <code>git checkout</code> + <code>git clean -fd</code> between tasks guarantees hermetic builds and zero Windows <code>EBUSY</code> locks.</li>
+          <li>Held-out tests in <code>eval/checks/</code> are copied into <code>src/__eval__/</code> only <em>after</em> OpenCode exits, then removed before <code>next build</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>4 / 10</span></div>
+</section>
+
+<!-- 5 · Baseline Results -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">BASELINE RUN</span>
+  <h2><span class="num">04</span>Baseline Evaluation Results (Before)</h2>
+  <div class="grid4">
+    <div class="kpi"><div class="label">Success Rate</div><div class="val">7 / 8 (87.5%)</div><div class="sub">T2 failed before coding</div></div>
+    <div class="kpi"><div class="label">Total Tokens</div><div class="val">827,259</div><div class="sub">Avg 103,407 / task</div></div>
+    <div class="kpi"><div class="label">Total Runtime</div><div class="val">518.6 s</div><div class="sub">Avg 64.8 s / task</div></div>
+    <div class="kpi"><div class="label">Cost / Perm Errors</div><div class="val">$0.00 / 3</div><div class="sub">Free tier · T2 (1), T8 (2)</div></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th><th>Name</th><th>Status</th><th class="num">Tokens</th><th class="num">Runtime (s)</th><th class="num">Tools</th><th class="num">Perm Err</th><th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>T1</td><td>wind-speed-converter</td><td><span class="pill pass">PASS</span></td><td class="num">62,212</td><td class="num">34.2</td><td class="num">9</td><td class="num">0</td><td>OK</td></tr>
+      <tr><td><strong>T2</strong></td><td><strong>weather-severity</strong></td><td><span class="pill fail">FAIL</span></td><td class="num">20,774</td><td class="num">10.3</td><td class="num">5</td><td class="num"><strong>1</strong></td><td>Aborted on headless perm reject</td></tr>
+      <tr><td>T3</td><td>city-query-validation</td><td><span class="pill pass">PASS</span></td><td class="num">100,612</td><td class="num">68.8</td><td class="num">9</td><td class="num">0</td><td>OK</td></tr>
+      <tr><td>T4</td><td>forecast-summary</td><td><span class="pill pass">PASS</span></td><td class="num">191,576</td><td class="num">75.0</td><td class="num">15</td><td class="num">0</td><td>High exploration token count</td></tr>
+      <tr><td>T5</td><td>seeded-bug-temp-converter</td><td><span class="pill pass">PASS</span></td><td class="num">68,646</td><td class="num">69.2</td><td class="num">8</td><td class="num">0</td><td>OK</td></tr>
+      <tr><td>T6</td><td>forecast-bounds-validation</td><td><span class="pill pass">PASS</span></td><td class="num">107,341</td><td class="num">73.0</td><td class="num">9</td><td class="num">0</td><td>OK</td></tr>
+      <tr><td>T7</td><td>ui-daily-range</td><td><span class="pill pass">PASS</span></td><td class="num">112,901</td><td class="num">79.4</td><td class="num">10</td><td class="num">0</td><td>OK</td></tr>
+      <tr><td>T8</td><td>multi-city-compare</td><td><span class="pill pass">PASS</span></td><td class="num">163,197</td><td class="num">108.7</td><td class="num">21</td><td class="num"><strong>2</strong></td><td>Stalled on 2 bash perm rejects</td></tr>
+    </tbody>
+  </table>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>5 / 10</span></div>
+</section>
+
+<!-- 6 · Root-Cause Diagnosis -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">DIAGNOSIS</span>
+  <h2><span class="num">05</span>What the Baseline Logs Revealed</h2>
+  <div class="cols">
+    <div class="col">
+      <p style="font-size:16px; font-weight:700; color:#64748b; margin-bottom:8px;">EXCERPT FROM <code>results/eval/baseline/T2.jsonl</code></p>
+      <pre><span class="c"># Agent tried to find test files via PowerShell pipeline:</span>
+Get-ChildItem -Recurse -File "target-app\src\services\weather"
+  | <span class="bad">Select-Object -ExpandProperty FullName</span>
+
+<span class="bad">! permission requested: bash (Get-ChildItem ..., Select-Object ...);</span>
+<span class="bad">  auto-rejecting</span>
+<span class="c"># -> Session terminated at 10.3s before any code edits!</span></pre>
+      <p class="note">Same root cause hit <strong>T8 twice</strong> (<code>Where-Object</code>, <code>Select-Object</code>, <code>Write-Output</code>), causing 21 tool calls and 108.7s runtime.</p>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Two Root Causes in Our Harness</h3>
+        <ul>
+          <li><strong>1. Missing File Map in <code>AGENTS.md</code>:</strong> Only top-level folders were listed, so the agent spent exploration turns searching for filenames and where <code>*.test.ts</code> files live.</li>
+          <li><strong>2. Pipeline Permission Mismatch in <code>opencode.json</code>:</strong> <code>Get-ChildItem*</code> was allowlisted, but OpenCode checks every piped cmdlet individually—<code>Select-Object*</code> and <code>Where-Object*</code> fell through to <code>"*": "ask"</code> and auto-rejected in headless runs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>6 / 10</span></div>
+</section>
+
+<!-- 7 · Harness Improvement -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">IMPROVEMENT</span>
+  <h2><span class="num">06</span>Data-Driven Harness Improvement</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h3>1. Context Engineering (<code>AGENTS.md</code>)</h3>
+        <ul>
+          <li>Added an explicit <strong>File Map</strong> for <code>target-app/src/</code> listing all weather services, key exports, UI components, and the colocated <code>*.test.ts</code> test convention.</li>
+          <li>Added a <strong>Tool Use &amp; File Discovery</strong> rule: always use built-in <code>read</code>, <code>glob</code>, and <code>grep</code> tools instead of <code>bash</code> pipelines (<code>|</code>, <code>;</code>), and call <code>verification_gate</code> directly.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>2. Permission Hygiene (<code>opencode.json</code>)</h3>
+        <ul>
+          <li>Allowlisted read-only PowerShell filter cmdlets: <code>Select-Object*</code>, <code>Where-Object*</code>, <code>Sort-Object*</code>.</li>
+          <li><strong>Security boundary preserved:</strong> all mutating commands (<code>npm install</code>, <code>git commit</code>), destructive commands (<code>rm -rf</code>), secrets (<code>.env</code>), and network tools remain strictly <code>ask</code> or <code>deny</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="note">Hypothesis: eliminate headless permission aborts (raise success rate to 8/8) and reduce file-discovery token overhead across tasks.</p>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>7 / 10</span></div>
+</section>
+
+<!-- 8 · Before vs. After Results -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">BEFORE VS. AFTER</span>
+  <h2><span class="num">07</span>Results Comparison</h2>
+  <div class="grid4">
+    <div class="kpi good"><div class="label">Success Rate</div><div class="val">87.5% → 100%</div><div class="sub">7/8 → 8/8 (+12.5 pp)</div></div>
+    <div class="kpi good"><div class="label">Perm Errors</div><div class="val">3 → 1</div><div class="sub">T2 &amp; T8 fixed (0 errors)</div></div>
+    <div class="kpi good"><div class="label">6 Common Tasks Tokens</div><div class="val">-15.1%</div><div class="sub">693.6k → 588.9k tokens</div></div>
+    <div class="kpi"><div class="label">All-8 Total (w/ T7 Outlier)</div><div class="val">+14.9% tok</div><div class="sub">T7 spiked to 236k / 238s</div></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th><th>Before</th><th>After</th><th class="num">Tokens Before</th><th class="num">Tokens After</th><th class="num">Δ Tokens</th><th class="num">Time Before</th><th class="num">Time After</th><th class="num">Perm Err</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>T1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">62,212</td><td class="num">45,514</td><td class="num">-26.8%</td><td class="num">34.2s</td><td class="num">42.9s</td><td class="num">0 → 0</td></tr>
+      <tr><td><strong>T2</strong></td><td><span class="pill fail">FAIL</span></td><td><span class="pill pass">PASS</span></td><td class="num">20,774*</td><td class="num">125,553</td><td class="num">n/a*</td><td class="num">10.3s*</td><td class="num">83.7s</td><td class="num"><strong>1 → 0</strong></td></tr>
+      <tr><td>T3</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">100,612</td><td class="num">98,195</td><td class="num">-2.4%</td><td class="num">68.8s</td><td class="num">56.0s</td><td class="num">0 → 0</td></tr>
+      <tr><td>T4</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">191,576</td><td class="num">147,710</td><td class="num">-22.9%</td><td class="num">75.0s</td><td class="num">75.9s</td><td class="num">0 → 0</td></tr>
+      <tr><td>T5</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">68,646</td><td class="num">71,883</td><td class="num">+4.7%</td><td class="num">69.2s</td><td class="num">59.3s</td><td class="num">0 → 0</td></tr>
+      <tr><td>T6</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">107,341</td><td class="num">91,224</td><td class="num">-15.0%</td><td class="num">73.0s</td><td class="num">60.7s</td><td class="num">0 → 0</td></tr>
+      <tr><td>T7</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">112,901</td><td class="num">236,088</td><td class="num">+109.1%</td><td class="num">79.4s</td><td class="num">237.8s</td><td class="num">0 → 1</td></tr>
+      <tr><td><strong>T8</strong></td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td class="num">163,197</td><td class="num">134,417</td><td class="num">-17.6%</td><td class="num">108.7s</td><td class="num">83.6s</td><td class="num"><strong>2 → 0</strong></td></tr>
+      <tr class="summary"><td>All 8</td><td>7/8</td><td>8/8</td><td class="num">827,259</td><td class="num">950,584</td><td class="num">+14.9%</td><td class="num">518.6s</td><td class="num">700.0s</td><td class="num">3 → 1</td></tr>
+    </tbody>
+  </table>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>8 / 10</span></div>
+</section>
+
+<!-- 9 · Short Interpretation -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">INTERPRETATION</span>
+  <h2><span class="num">08</span>Honest Interpretation of the Numbers</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>What the numbers say</h3>
+      <ul>
+        <li>Pass rate improved from <strong>87.5% → 100%</strong>; <code>T2</code> and <code>T8</code> permission failures disappeared.</li>
+        <li>Across the 6 common non-outlier tasks, tokens dropped <strong>-15.1%</strong> and runtime dropped <strong>-11.8%</strong>.</li>
+        <li>Better context in <code>AGENTS.md</code> directly cut exploration steps.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What they do NOT say</h3>
+      <ul>
+        <li><strong>Single-run variance (n=1):</strong> The <code>T7</code> outlier (237.8s, 236k tokens) shows one extra retry can dominate raw totals.</li>
+        <li><strong>Small sample (N=8):</strong> Focused, well-specified tasks do not test ambiguous requirements or UI aesthetics.</li>
+        <li><strong>Cost = $0.00:</strong> Free model tier means tokens are a proxy, not real USD spend.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What we would measure next</h3>
+      <ul>
+        <li><strong><code>pass@k</code> &amp; medians</strong> over 3–5 runs per task to separate signal from sampling noise.</li>
+        <li><strong>Harder multi-file tasks</strong> with underspecified prompts.</li>
+        <li><strong>Cross-model benchmark</strong> (e.g., local Qwen in MDI lab) on the same <code>run-eval.mjs</code> suite.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>9 / 10</span></div>
+</section>
+
+<!-- 10 · Artifacts & AI Disclosure -->
+<section class="slide">
+  <div class="accent"></div>
+  <span class="tag">EVIDENCE &amp; DISCLOSURE</span>
+  <h2><span class="num">09</span>Reproducible Artifacts &amp; AI Disclosure</h2>
+  <div class="cols">
+    <div class="col">
+      <p style="font-size:17px; font-weight:700; color:#0f172a; margin-bottom:10px;">Repository Artifacts</p>
+      <ul class="files">
+        <li>eval/tasks.json — 8 domain tasks &amp; expected outcomes</li>
+        <li>eval/checks/T1..T8.eval.test.ts — held-out Vitest checks</li>
+        <li>scripts/run-eval.mjs — single-command headless runner</li>
+        <li>results/eval/baseline/ — raw logs + baseline results.md</li>
+        <li>results/eval/improved/ — raw logs + improved results.md</li>
+        <li>results/eval/comparison.md — before-vs-after table</li>
+        <li>docs/m3-evaluation.md — full report &amp; interpretation</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>AI Tool Disclosure (Section 1.2)</h3>
+        <ul>
+          <li><strong>Agent-generated:</strong> Initial drafts of <code>eval/tasks.json</code>, held-out checks, <code>scripts/run-eval.mjs</code>, report, and slides.</li>
+          <li><strong>How we reviewed it:</strong> Verified all 8 checks against <code>spec.md</code> and <code>target-app/src</code>; debugged Next.js 16 build/symlink behavior in real runs; inspected raw <code>.jsonl</code> transcripts directly to confirm every metric and failure mode.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><span>WeatherFlow Harness · M3</span><span>10 / 10</span></div>
+</section>
+
+</body>
+</html>
