@@ -4,7 +4,7 @@
 
  Test Files  1 passed (1)
       Tests  2 passed (2)
-   Start at  22:08:40
-   Duration  250ms (import 38%, transform 26%, tests 19%, worker 17%, environment 1%)
+   Start at  20:05:32
+   Duration  243ms (import 38%, transform 26%, tests 20%, worker 16%, environment 1%)
 
 
